@@ -12,6 +12,14 @@ function App() {
 
   const [editingIndex, setEditingIndex] = useState(null)
 
+  const [dailyGoal, setDailyGoal] = useState(() => {
+
+    const savedGoal = localStorage.getItem("dailyGoal")
+
+    return savedGoal ? Number(savedGoal) : 2000
+
+  })
+
   const [meals, setMeals] = useState(() => {
 
     const savedMeals = localStorage.getItem("meals")
@@ -30,6 +38,15 @@ function App() {
 
   }, [meals])
 
+
+  useEffect(() => {
+
+    localStorage.setItem(
+      "dailyGoal",
+      dailyGoal
+    )
+
+  }, [dailyGoal])
 
 
   function addMeal(meal) {
@@ -55,7 +72,6 @@ function App() {
   }
 
 
-
   function removeMeal(index) {
 
     const updatedMeals = meals.filter(
@@ -67,7 +83,6 @@ function App() {
   }
 
 
-
   function editMeal(index) {
 
     setEditingIndex(index)
@@ -77,33 +92,25 @@ function App() {
   }
 
 
-
   const totalCalories = meals.reduce(
     (total, meal) => total + Number(meal.calories || 0),
     0
   )
-
-
 
   const totalProtein = meals.reduce(
     (total, meal) => total + Number(meal.protein || 0),
     0
   )
 
-
-
   const totalCarbs = meals.reduce(
     (total, meal) => total + Number(meal.carbs || 0),
     0
   )
 
-
-
   const totalFat = meals.reduce(
     (total, meal) => total + Number(meal.fat || 0),
     0
   )
-
 
 
   return (
@@ -121,7 +128,11 @@ function App() {
           Vamos acompanhar a sua alimentação hoje.
         </p>
 
-        <CalorieCard calories={totalCalories} />
+        <CalorieCard
+          calories={totalCalories}
+          goal={dailyGoal}
+          setGoal={setDailyGoal}
+        />
 
         <button
           onClick={() => {
