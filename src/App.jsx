@@ -1,16 +1,70 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 import Header from "./components/Header"
 import CalorieCard from "./components/CalorieCard"
 import NutritionSummary from "./components/NutritionSummary"
 import MealHistory from "./components/MealHistory"
-import AddMealButton from "./components/AddMealButton"
 import MealForm from "./components/MealForm"
 
 
 function App() {
 
   const [showForm, setShowForm] = useState(false)
+
+
+  const [meals, setMeals] = useState(() => {
+
+    const savedMeals = localStorage.getItem("meals")
+
+    return savedMeals ? JSON.parse(savedMeals) : []
+
+  })
+
+
+  useEffect(() => {
+
+    localStorage.setItem(
+      "meals",
+      JSON.stringify(meals)
+    )
+
+  }, [meals])
+
+
+
+  function addMeal(meal) {
+
+    setMeals([...meals, meal])
+
+    setShowForm(false)
+
+  }
+
+
+
+  const totalCalories = meals.reduce(
+    (total, meal) => total + Number(meal.calories || 0),
+    0
+  )
+
+
+  const totalProtein = meals.reduce(
+    (total, meal) => total + Number(meal.protein || 0),
+    0
+  )
+
+
+  const totalCarbs = meals.reduce(
+    (total, meal) => total + Number(meal.carbs || 0),
+    0
+  )
+
+
+  const totalFat = meals.reduce(
+    (total, meal) => total + Number(meal.fat || 0),
+    0
+  )
+
 
 
   return (
@@ -32,7 +86,9 @@ function App() {
         </p>
 
 
-        <CalorieCard />
+
+        <CalorieCard calories={totalCalories} />
+
 
 
         <button
@@ -43,20 +99,29 @@ function App() {
         </button>
 
 
-        {showForm && <MealForm />}
+
+        {showForm && (
+          <MealForm addMeal={addMeal} />
+        )}
 
 
-        <NutritionSummary />
+
+        <NutritionSummary
+          protein={totalProtein}
+          carbs={totalCarbs}
+          fat={totalFat}
+        />
 
 
-        <MealHistory />
+
+        <MealHistory meals={meals} />
 
 
       </main>
 
-
     </div>
   )
 }
+
 
 export default App
