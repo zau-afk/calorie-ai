@@ -1,7 +1,7 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { analyzeFood } from "../services/nutritionService"
 
-
-function MealForm({ addMeal }) {
+function MealForm({ addMeal, meal }) {
 
   const [name, setName] = useState("")
   const [calories, setCalories] = useState("")
@@ -10,33 +10,73 @@ function MealForm({ addMeal }) {
   const [fat, setFat] = useState("")
 
 
+  useEffect(() => {
+
+    if (meal) {
+
+      setName(meal.name)
+      setCalories(meal.calories)
+      setProtein(meal.protein)
+      setCarbs(meal.carbs)
+      setFat(meal.fat)
+
+    } else {
+
+      setName("")
+      setCalories("")
+      setProtein("")
+      setCarbs("")
+      setFat("")
+
+    }
+
+  }, [meal])
+
+
+
+  function handleAnalyze() {
+
+    const result = analyzeFood(name)
+
+    setCalories(result.calories)
+    setProtein(result.protein)
+    setCarbs(result.carbs)
+    setFat(result.fat)
+
+  }
+
+
+
   function handleSubmit() {
 
-    const meal = {
+    const newMeal = {
+
       name,
       calories,
       protein,
       carbs,
-      fat
+      fat,
+      date: meal?.date || new Date().toISOString()
+
     }
 
-
-    addMeal(meal)
+    addMeal(newMeal)
 
     setName("")
     setCalories("")
     setProtein("")
     setCarbs("")
     setFat("")
+
   }
+
 
 
   return (
     <div className="mt-6 bg-white rounded-2xl shadow-sm p-6">
 
-
       <h3 className="text-xl font-bold text-gray-800">
-        Adicionar refeição
+        {meal ? "Editar refeição" : "Adicionar refeição"}
       </h3>
 
 
@@ -50,9 +90,16 @@ function MealForm({ addMeal }) {
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Ex: Arroz com frango"
+          placeholder="Ex: Banana"
           className="mt-2 w-full border rounded-xl px-4 py-3"
         />
+
+        <button
+          onClick={handleAnalyze}
+          className="mt-3 w-full bg-gray-200 py-3 rounded-xl font-semibold"
+        >
+          Analisar alimento
+        </button>
 
       </div>
 
@@ -67,7 +114,6 @@ function MealForm({ addMeal }) {
           type="number"
           value={calories}
           onChange={(e) => setCalories(e.target.value)}
-          placeholder="Ex: 500"
           className="mt-2 w-full border rounded-xl px-4 py-3"
         />
 
@@ -84,7 +130,6 @@ function MealForm({ addMeal }) {
           type="number"
           value={protein}
           onChange={(e) => setProtein(e.target.value)}
-          placeholder="Ex: 30"
           className="mt-2 w-full border rounded-xl px-4 py-3"
         />
 
@@ -101,7 +146,6 @@ function MealForm({ addMeal }) {
           type="number"
           value={carbs}
           onChange={(e) => setCarbs(e.target.value)}
-          placeholder="Ex: 50"
           className="mt-2 w-full border rounded-xl px-4 py-3"
         />
 
@@ -118,7 +162,6 @@ function MealForm({ addMeal }) {
           type="number"
           value={fat}
           onChange={(e) => setFat(e.target.value)}
-          placeholder="Ex: 15"
           className="mt-2 w-full border rounded-xl px-4 py-3"
         />
 
@@ -129,13 +172,11 @@ function MealForm({ addMeal }) {
         onClick={handleSubmit}
         className="mt-6 w-full bg-green-600 text-white py-3 rounded-xl font-semibold"
       >
-        Guardar refeição
+        {meal ? "Guardar alterações" : "Guardar refeição"}
       </button>
-
 
     </div>
   )
 }
-
 
 export default MealForm

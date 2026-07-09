@@ -6,11 +6,11 @@ import NutritionSummary from "./components/NutritionSummary"
 import MealHistory from "./components/MealHistory"
 import MealForm from "./components/MealForm"
 
-
 function App() {
 
   const [showForm, setShowForm] = useState(false)
 
+  const [editingIndex, setEditingIndex] = useState(null)
 
   const [meals, setMeals] = useState(() => {
 
@@ -34,9 +34,45 @@ function App() {
 
   function addMeal(meal) {
 
-    setMeals([...meals, meal])
+    if (editingIndex !== null) {
+
+      const updatedMeals = [...meals]
+
+      updatedMeals[editingIndex] = meal
+
+      setMeals(updatedMeals)
+
+      setEditingIndex(null)
+
+    } else {
+
+      setMeals([...meals, meal])
+
+    }
 
     setShowForm(false)
+
+  }
+
+
+
+  function removeMeal(index) {
+
+    const updatedMeals = meals.filter(
+      (_, i) => i !== index
+    )
+
+    setMeals(updatedMeals)
+
+  }
+
+
+
+  function editMeal(index) {
+
+    setEditingIndex(index)
+
+    setShowForm(true)
 
   }
 
@@ -48,16 +84,19 @@ function App() {
   )
 
 
+
   const totalProtein = meals.reduce(
     (total, meal) => total + Number(meal.protein || 0),
     0
   )
 
 
+
   const totalCarbs = meals.reduce(
     (total, meal) => total + Number(meal.carbs || 0),
     0
   )
+
 
 
   const totalFat = meals.reduce(
@@ -72,39 +111,34 @@ function App() {
 
       <Header />
 
-
       <main className="px-6 py-8 max-w-md mx-auto">
-
 
         <h2 className="text-3xl font-bold text-gray-800">
           Olá, Zau 👋
         </h2>
 
-
         <p className="mt-2 text-gray-500">
           Vamos acompanhar a sua alimentação hoje.
         </p>
 
-
-
         <CalorieCard calories={totalCalories} />
 
-
-
         <button
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => {
+            setEditingIndex(null)
+            setShowForm(!showForm)
+          }}
           className="mt-8 w-full bg-green-600 text-white py-4 rounded-2xl font-semibold shadow-sm"
         >
           + Adicionar refeição
         </button>
 
-
-
         {showForm && (
-          <MealForm addMeal={addMeal} />
+          <MealForm
+            addMeal={addMeal}
+            meal={editingIndex !== null ? meals[editingIndex] : null}
+          />
         )}
-
-
 
         <NutritionSummary
           protein={totalProtein}
@@ -112,16 +146,16 @@ function App() {
           fat={totalFat}
         />
 
-
-
-        <MealHistory meals={meals} />
-
+        <MealHistory
+          meals={meals}
+          removeMeal={removeMeal}
+          editMeal={editMeal}
+        />
 
       </main>
 
     </div>
   )
 }
-
 
 export default App
